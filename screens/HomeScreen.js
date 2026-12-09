@@ -75,7 +75,10 @@ export default function HomeScreen() {
 
     const processFeed = (rawData) => {
         const grouped = {};
-        rawData.forEach(item => {
+        // Combined-events legs (60m, Long Jump, ...) are linked via parent_event_id
+        // and only surfaced through the parent card's "View Full Breakdown" drill-down -
+        // otherwise a single Heptathlon would clutter the feed with 6+ extra cards.
+        rawData.filter(item => !item.parent_event_id).forEach(item => {
             const discipline = getDiscipline(item.result);
             const uniqueKey = `${item.entity_id}_${item.title}_${discipline}`;
             const currentScore = getRoundScore(item);
@@ -195,6 +198,15 @@ export default function HomeScreen() {
                     ) : (
                         <Text style={{ color: '#666', fontStyle: 'italic' }}>Detailed results pending...</Text>
                     )}
+
+                    {item.is_parent && (
+                        <TouchableOpacity
+                            style={styles.breakdownLink}
+                            onPress={() => navigation.navigate('CombinedEventDetail', { parentEventId: item.id, title: item.title })}
+                        >
+                            <Text style={styles.breakdownLinkText}>View Full Breakdown ›</Text>
+                        </TouchableOpacity>
+                    )}
                 </TouchableOpacity>
             </View>
         );
@@ -249,6 +261,8 @@ const styles = StyleSheet.create({
     statRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
     statLabel: { fontSize: 14, color: '#667085', fontWeight: '500' },
     statValue: { fontSize: 14, color: '#101828', fontWeight: '600' },
+    breakdownLink: { marginTop: 4, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#EAECF0' },
+    breakdownLinkText: { fontSize: 14, color: '#7F56D9', fontWeight: '600' },
     emptyState: { alignItems: 'center', marginTop: 60, paddingHorizontal: 40 },
     emptyText: { fontSize: 18, fontWeight: '600', color: '#101828' },
     emptySubText: { textAlign: 'center', color: '#667085', marginVertical: 8 },

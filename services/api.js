@@ -169,7 +169,21 @@ export const fetchUserFeed = async (userId) => {
     return events;
 };
 
-// 6. Event Results
+// 6. Combined Events Breakdown (per-discipline legs of a Heptathlon/Pentathlon/Decathlon)
+export const fetchCombinedEventLegs = async (parentEventId) => {
+    const { data, error } = await supabase
+        .from('events')
+        .select('*')
+        .eq('parent_event_id', parentEventId);
+
+    if (error) {
+        console.error('Error fetching combined event legs:', error);
+        return [];
+    }
+    return data;
+};
+
+// 7. Event Results
 export const fetchEventResults = async (title, eventKey) => {
     const { data, error } = await supabase
         .from('events')

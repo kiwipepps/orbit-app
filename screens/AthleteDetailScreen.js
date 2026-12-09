@@ -67,12 +67,17 @@ export default function AthleteDetailScreen({ route }) {
             if (text.includes('round 1')) return 50;
             return 0;
         };
-        return [...profile.events].sort((a, b) => {
-            const dateA = new Date(a.start_time).getTime();
-            const dateB = new Date(b.start_time).getTime();
-            if (dateA !== dateB) return dateB - dateA;
-            return getRoundScore(b) - getRoundScore(a);
-        });
+        // Combined-events legs (60m, Long Jump, ...) are linked via parent_event_id
+        // and only shown via the parent card's "View Full Breakdown" drill-down -
+        // otherwise a single Heptathlon would clutter this list with 6+ extra cards.
+        return [...profile.events]
+            .filter(e => !e.parent_event_id)
+            .sort((a, b) => {
+                const dateA = new Date(a.start_time).getTime();
+                const dateB = new Date(b.start_time).getTime();
+                if (dateA !== dateB) return dateB - dateA;
+                return getRoundScore(b) - getRoundScore(a);
+            });
     }, [profile]);
 
     const formatKey = (key) => DISPLAY_NAMES[key] || key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
@@ -203,6 +208,15 @@ export default function AthleteDetailScreen({ route }) {
                                             );
                                         })
                                     ) : (<Text style={{ color: '#666' }}>No detailed results.</Text>)}
+
+                                    {item.is_parent && (
+                                        <TouchableOpacity
+                                            style={styles.breakdownLink}
+                                            onPress={() => navigation.push('CombinedEventDetail', { parentEventId: item.id, title: item.title })}
+                                        >
+                                            <Text style={styles.breakdownLinkText}>View Full Breakdown ›</Text>
+                                        </TouchableOpacity>
+                                    )}
                                 </View>
                             </TouchableOpacity>
                         );
@@ -286,6 +300,8 @@ const styles = StyleSheet.create({
     statRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
     statLabel: { fontSize: 14, color: '#667085', fontWeight: '500' },
     statValue: { fontSize: 14, color: '#101828', fontWeight: '600' },
+    breakdownLink: { marginTop: 4, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#EAECF0' },
+    breakdownLinkText: { fontSize: 14, color: '#7F56D9', fontWeight: '600' },
 
     modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'center', alignItems: 'center', padding: 20 },
     modalContent: { width: '100%', alignItems: 'center' },

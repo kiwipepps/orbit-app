@@ -15,6 +15,7 @@ import MyOrbitScreen from './screens/MyOrbitScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import AthleteDetailScreen from './screens/AthleteDetailScreen';
 import EventDetailScreen from './screens/EventDetailScreen';
+import CombinedEventDetailScreen from './screens/CombinedEventDetailScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -89,6 +90,11 @@ export default function App() {
                 name="EventDetail"
                 component={EventDetailScreen}
                 options={{ headerShown: true, title: 'Event Results' }}
+              />
+              <Stack.Screen
+                name="CombinedEventDetail"
+                component={CombinedEventDetailScreen}
+                options={{ headerShown: true, title: 'Event Breakdown' }}
               />
             </>
           ) : (
