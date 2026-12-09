@@ -56,9 +56,9 @@ const getEventsSummary = (events) => {
     if (!events || events.length === 0) return '';
     const set = new Set();
     events.forEach(e => {
-        const r = e.result;
-        if (!r) return;
-        let discipline = r.discipline_clean || r.discipline || r.event;
+        // searchAthletes returns just { disc }; fall back to a full result object if present.
+        const r = e.result || {};
+        let discipline = e.disc || r.discipline_clean || r.discipline || r.event;
         if (discipline) {
             discipline = discipline.replace(/ Short Track/gi, '').replace(/ Indoor/gi, '').trim();
             set.add(discipline);

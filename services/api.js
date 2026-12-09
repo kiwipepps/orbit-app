@@ -42,7 +42,8 @@ export const searchAthletes = async (query = '', category = 'all', nationality =
     const to = from + limit - 1;
 
     // Use !inner to ensure we only get athletes who actually HAVE the matching event
-    const joinType = category !== 'all' ? 'events!inner(result)' : 'events(result)';
+    // Only the discipline name is needed for the list (not the whole result object).
+    const joinType = category !== 'all' ? 'events!inner(disc:result->>discipline_clean)' : 'events(disc:result->>discipline_clean)';
 
     let dbQuery = supabase
         .from('entities')
