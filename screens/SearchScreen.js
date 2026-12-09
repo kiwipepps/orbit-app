@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
     View, Text, FlatList, TouchableOpacity, TextInput,
-    StyleSheet, ActivityIndicator, ScrollView, Modal, TouchableWithoutFeedback
+    StyleSheet, ActivityIndicator, ScrollView, Modal, TouchableWithoutFeedback, Alert
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -324,4 +324,4 @@ const styles = StyleSheet.create({
     nationNameSelected: { color: '#7F56D9', fontWeight: '600' },
     closeButton: { marginTop: 16, alignSelf: 'center', padding: 10 },
     closeButtonText: { color: '#667085', fontSize: 16, fontWeight: '600' }
-});
+});

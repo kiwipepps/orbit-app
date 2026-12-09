@@ -15,20 +15,24 @@ export const signOut = async () => {
 };
 
 // --- CONSTANTS ---
+// Patterns matched (case-insensitive) against events.result.discipline_clean.
+// Names come from Sports/utils/event_names.py, e.g. "100m", "1,500m", "110mH (91.4cm)",
+// "Shot Put (5kg)", "10km Road", "5,000m Walk". In ilike, "_" = any one character
+// (used instead of the thousands comma) and "%" = anything.
 const ATHLETICS_MAPPINGS = {
-    'sprints': ['60m', '100 m', '200 m', '400 m', 'sprint', 'relay'],
-    'middle_distance': ['800 m', '1500 m', 'mile', 'middle distance', '3000 m'],
-    'long_distance': ['5000 m', '10000 m', '10km', 'marathon', 'cross country', 'xc', 'road', 'half marathon'],
-    'hurdles': ['hurdles', 'steeplechase', '3000mSC'],
-    'jumps': ['high jump', 'long jump', 'triple jump', 'pole vault', 'jump'],
-    'throws': ['shot put', 'discus', 'javelin', 'hammer', 'throw'],
-    'combined': ['heptathlon', 'decathlon', 'pentathlon', 'combined'],
-    'walks': ['walk']
+    'sprints': ['50m', '55m', '60m', '100m', '150m', '200m', '300m', '400m'],
+    'middle_distance': ['600m', '800m', '1_000m', '1_500m', 'Mile', '2_000m', '3_000m'],
+    'long_distance': ['5_000m', '10_000m', '2 Miles', '% Road', 'Road Running', 'Half Marathon', 'Marathon',
+        'Cross Country', 'Mountain Running%', 'Trail Running', 'One Hour'],
+    'hurdles': ['%mH', '%mH %', '%mSC', '%mSC %', 'Mile SC'],
+    'jumps': ['High Jump', 'Long Jump', 'Triple Jump', 'Pole Vault'],
+    'throws': ['Shot Put%', 'Discus Throw%', 'Hammer Throw%', 'Javelin Throw%', 'Weight Throw%'],
+    'combined': ['Decathlon%', 'Heptathlon%', 'Pentathlon%'],
+    'walks': ['%Walk%']
 };
 
-const ATHLETICS_EXCLUSIONS = {
-    'sprints': ['hurdles', 'steeplechase', 'obstacle'],
-};
+// Exact names above mean sprints no longer pick up hurdles, so no exclusions are needed.
+const ATHLETICS_EXCLUSIONS = {};
 
 // --- DATA FETCHING ---
 
@@ -57,11 +61,7 @@ export const searchAthletes = async (query = '', category = 'all', nationality =
     if (category !== 'all') {
         const mapping = ATHLETICS_MAPPINGS[category];
         if (mapping) {
-            const conditions = mapping.flatMap(term => [
-                `result->>discipline_clean.ilike.%${term}%`,
-                `result->>discipline.ilike.%${term}%`,
-                `result->>event.ilike.%${term}%`
-            ]);
+            const conditions = mapping.map(pattern => `result->>discipline_clean.ilike.${pattern}`);
             dbQuery = dbQuery.or(conditions.join(','), { foreignTable: 'events' });
         } else {
             dbQuery = dbQuery.ilike('subcategory', category);
@@ -206,4 +206,4 @@ export const fetchEventResults = async (title, eventKey) => {
         return [];
     }
     return data;
-};
+};
