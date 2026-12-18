@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { useNavigation } from '@react-navigation/native';
 import { fetchEventResults } from '../services/api';
+import { compareResults } from '../utils/marks';
 
 // 🟢 HELPER
 const getInitials = (name) => {
@@ -26,7 +27,8 @@ export default function EventDetailScreen({ route }) {
 
     const loadResults = async () => {
         const data = await fetchEventResults(title, eventKey);
-        const sorted = data.sort((a, b) => getRank(a.result) - getRank(b.result));
+        // By place; anyone without a place is ordered by their mark (DNF/DNS etc. last).
+        const sorted = [...(data || [])].sort(compareResults(getRank));
         setResults(sorted);
         setLoading(false);
     };
@@ -134,4 +136,4 @@ const styles = StyleSheet.create({
     subText: { fontSize: 13, color: '#667085', marginTop: 2 },
     markCol: { minWidth: 60, alignItems: 'flex-end' },
     markText: { fontSize: 16, fontWeight: '700', color: '#101828' }
-});
+});

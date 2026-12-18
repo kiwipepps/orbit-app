@@ -16,6 +16,7 @@ import ProfileScreen from './screens/ProfileScreen';
 import AthleteDetailScreen from './screens/AthleteDetailScreen';
 import EventDetailScreen from './screens/EventDetailScreen';
 import CombinedEventDetailScreen from './screens/CombinedEventDetailScreen';
+import TopListScreen from './screens/TopListScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -96,6 +97,11 @@ export default function App() {
                 component={CombinedEventDetailScreen}
                 options={{ headerShown: true, title: 'Event Breakdown' }}
               />
+              <Stack.Screen
+                name="TopList"
+                component={TopListScreen}
+                options={{ headerShown: true, title: 'Top Lists' }}
+              />
             </>
           ) : (
             <Stack.Screen name="Login" component={LoginScreen} />
@@ -104,4 +110,4 @@ export default function App() {
       </NavigationContainer>
     </SafeAreaProvider>
   );
-}
+}

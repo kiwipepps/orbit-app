@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { fetchAthleteProfile } from '../services/api';
 import { getFlagEmoji } from '../utils/flagHelper';
+import { computeBests, formatShortDate } from '../utils/marks';
 
 const DISPLAY_NAMES = {
     "place_rank": "Place", "rank": "Place", "pos": "Place",
@@ -79,6 +80,43 @@ export default function AthleteDetailScreen({ route }) {
                 return getRoundScore(b) - getRoundScore(a);
             });
     }, [profile]);
+
+    // Personal best + season best per event (from the numeric mark columns).
+    const bests = useMemo(() => computeBests(profile?.events), [profile]);
+    const seasonYear = new Date().getFullYear();
+
+    const openTopList = (discipline) =>
+        navigation.push('TopList', { discipline, gender: profile?.gender });
+
+    const renderBests = () => {
+        if (bests.length === 0) return null;
+        return (
+            <View style={styles.bestsCard}>
+                <View style={styles.bestsHeaderRow}>
+                    <Text style={[styles.bestsHeaderText, styles.bestsEventCol]}>Event</Text>
+                    <Text style={[styles.bestsHeaderText, styles.bestsMarkCol]}>PB</Text>
+                    <Text style={[styles.bestsHeaderText, styles.bestsMarkCol]}>SB {seasonYear}</Text>
+                </View>
+                {bests.map((b, i) => (
+                    <TouchableOpacity
+                        key={b.discipline}
+                        style={[styles.bestsRow, i === bests.length - 1 && styles.bestsRowLast]}
+                        onPress={() => openTopList(b.discipline)}
+                        activeOpacity={0.7}
+                    >
+                        <Text style={[styles.bestsEvent, styles.bestsEventCol]} numberOfLines={1}>{b.discipline}</Text>
+                        <View style={styles.bestsMarkCol}>
+                            <Text style={styles.bestsMark}>{b.pb ? b.pb.result.mark : '-'}</Text>
+                            {b.pb && <Text style={styles.bestsDate}>{formatShortDate(b.pb.start_time)}</Text>}
+                        </View>
+                        <View style={styles.bestsMarkCol}>
+                            <Text style={[styles.bestsMark, !b.sb && styles.bestsEmpty]}>{b.sb ? b.sb.result.mark : '-'}</Text>
+                        </View>
+                    </TouchableOpacity>
+                ))}
+            </View>
+        );
+    };
 
     const formatKey = (key) => DISPLAY_NAMES[key] || key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     const getOrdinal = (n) => { const s = ["th", "st", "nd", "rd"]; const v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
@@ -171,10 +209,15 @@ export default function AthleteDetailScreen({ route }) {
             </View>
 
             <View style={styles.content}>
-                <Text style={styles.sectionTitle}>Recent Results</Text>
-
                 <FlatList
                     data={sortedEvents}
+                    ListHeaderComponent={
+                        <>
+                            {bests.length > 0 && <Text style={styles.sectionTitle}>Personal Bests</Text>}
+                            {renderBests()}
+                            <Text style={styles.sectionTitle}>Recent Results</Text>
+                        </>
+                    }
                     keyExtractor={(item) => item.id}
                     contentContainerStyle={{ paddingBottom: 20 }}
                     renderItem={({ item }) => {
@@ -288,6 +331,18 @@ const styles = StyleSheet.create({
     // 🟢 TIGHTER MARGINS for Section Title
     sectionTitle: { fontSize: 18, fontWeight: '600', color: '#101828', marginTop: 12, marginBottom: 8 },
 
+    bestsCard: { borderRadius: 12, borderWidth: 1, borderColor: '#EAECF0', backgroundColor: '#FFFFFF', marginBottom: 4 },
+    bestsHeaderRow: { flexDirection: 'row', paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#F9FAFB', borderTopLeftRadius: 12, borderTopRightRadius: 12, borderBottomWidth: 1, borderBottomColor: '#EAECF0' },
+    bestsHeaderText: { fontSize: 12, fontWeight: '600', color: '#667085', textTransform: 'uppercase' },
+    bestsRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F2F4F7' },
+    bestsRowLast: { borderBottomWidth: 0 },
+    bestsEventCol: { flex: 1.3, marginRight: 8 },
+    bestsMarkCol: { flex: 1, alignItems: 'flex-end', textAlign: 'right' },
+    bestsEvent: { fontSize: 14, fontWeight: '600', color: '#101828' },
+    bestsMark: { fontSize: 15, fontWeight: '700', color: '#101828' },
+    bestsDate: { fontSize: 11, color: '#98A2B3', marginTop: 1 },
+    bestsEmpty: { color: '#D0D5DD', fontWeight: '500' },
+
     eventCard: { backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#EAECF0', marginBottom: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 2 },
     cardHeader: { padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#F9FAFB', borderTopLeftRadius: 12, borderTopRightRadius: 12 },
     headerLeft: { flex: 1, marginRight: 10 },
@@ -311,4 +366,4 @@ const styles = StyleSheet.create({
     attributionText: { fontSize: 14, color: '#444', marginBottom: 4 },
     attributionSource: { fontSize: 14, color: '#666', marginBottom: 8 },
     linkText: { color: '#7F56D9', fontWeight: '600', fontSize: 14 }
-});
+});

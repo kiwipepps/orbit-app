@@ -69,13 +69,14 @@ export const searchAthletes = async (query = '', category = 'all', nationality =
         }
     }
 
-    // D. Sorting (Trending vs Name)
-    // If you add a 'trending_score' column to your DB later, change 'name' to 'trending_score'
-    if (query.length === 0 && category === 'all' && !nationality) {
-        dbQuery = dbQuery.order('name', { ascending: true });
-    } else {
-        dbQuery = dbQuery.order('name', { ascending: true });
-    }
+    // D. Sorting: most popular first - most followed, then best world rank, then name.
+    // Search text and filters only narrow the list; the order is the same.
+    // follower_count (kept up to date by a trigger on follows) and best_rank (from the
+    // athlete's ranking_* details) are columns on entities, with a matching index.
+    dbQuery = dbQuery
+        .order('follower_count', { ascending: false })
+        .order('best_rank', { ascending: true, nullsFirst: false })
+        .order('name', { ascending: true });
 
     let { data, error } = await dbQuery;
 
@@ -182,6 +183,20 @@ export const fetchCombinedEventLegs = async (parentEventId) => {
         return [];
     }
     return data;
+};
+
+// 8. Orbit top list: each athlete's best mark in one event since `fromDate`
+// (YYYY-MM-DD). Hand-timed marks and combined-event legs are left out; ties share a rank.
+// gender: 'male' | 'female' | null (both).
+export const fetchTopList = async (discipline, gender = null, fromDate = null, limit = 100) => {
+    const params = { p_discipline: discipline, p_gender: gender, p_limit: limit };
+    if (fromDate) params.p_from = fromDate;
+    const { data, error } = await supabase.rpc('top_list', params);
+    if (error) {
+        console.error('Error fetching top list:', error);
+        return [];
+    }
+    return data || [];
 };
 
 // 7. Event Results

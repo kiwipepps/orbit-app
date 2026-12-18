@@ -219,6 +219,14 @@ export default function SearchScreen() {
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
                 <Text style={styles.headerTitle}>Discover</Text>
+                <TouchableOpacity
+                    style={styles.headerButton}
+                    onPress={() => navigation.navigate('TopList')}
+                    accessibilityLabel="Top lists"
+                >
+                    <Ionicons name="trophy-outline" size={20} color="#FFFFFF" />
+                    <Text style={styles.headerButtonText}>Top lists</Text>
+                </TouchableOpacity>
             </View>
 
             <View style={styles.filterSection}>
@@ -289,6 +297,8 @@ const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: '#FFFFFF' },
     header: { backgroundColor: '#0F172A', height: 60, justifyContent: 'center', alignItems: 'center' },
     headerTitle: { color: 'white', fontSize: 18, fontWeight: '600' },
+    headerButton: { position: 'absolute', right: 16, flexDirection: 'row', alignItems: 'center', paddingVertical: 6 },
+    headerButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '500', marginLeft: 4 },
     filterSection: { padding: 16, borderBottomWidth: 1, borderBottomColor: '#F2F4F7' },
 
     // 🟢 UPDATED SEARCH CONTAINER
